@@ -7,6 +7,7 @@ export function splitBill({ total, tipPercent, people }) {
   const tip = total * (tipPercent / 100);
   const grandTotal = total + tip;
   const perPerson = grandTotal / people;
+  if (![tip, grandTotal, perPerson].every(Number.isFinite)) throw new RangeError('the amounts are too large to calculate');
   return { tip, grandTotal, perPerson };
 }
 
@@ -14,6 +15,7 @@ const moneyFormat = new Intl.NumberFormat('en-US', {
   useGrouping: false,
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
+  signDisplay: 'negative',
 });
 
 // Formats an amount of money with exactly two decimals (never exponential notation).

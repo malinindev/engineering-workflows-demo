@@ -32,3 +32,12 @@ test('renderResult shows the formatted amounts for a 100 bill, 10% tip, three pe
   assert.match(html, /id="per-person">36\.67</);
   assert.doesNotMatch(html, /36\.666/);
 });
+
+test('rejects amounts so large that the result overflows', () => {
+  assert.throws(() => splitBill({ total: 1e306, tipPercent: 100000, people: 3 }), RangeError);
+});
+
+test('formatMoney shows negative zero as 0.00', () => {
+  assert.equal(formatMoney(-0), '0.00');
+  assert.equal(formatMoney(-5), '-5.00');
+});
