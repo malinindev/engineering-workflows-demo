@@ -3,7 +3,7 @@
 A small web app that splits a restaurant bill between friends. Plain Node 22, no dependencies.
 
 - `src/calc.js`: the calculation, shared by the browser and the tests.
-- `public/`: the page (`index.html`, `app.js`, `style.css`).
+- `public/`: the page (`index.html`, `app.js`, `style.css`) and `result-text.js`, a pure helper that turns the result lines into clipboard text (tested with `node --test`).
 - `server.js`: serves the app on `$PORT` (default 3000).
 
 ## Commands
