@@ -9,3 +9,13 @@ export function splitBill({ total, tipPercent, people }) {
   const perPerson = grandTotal / people;
   return { tip, grandTotal, perPerson };
 }
+
+// First line of the result: "Bill 100 + 10% tip, split 2 ways" ("1 way" for one person).
+export function summaryLine({ total, tipPercent, people }) {
+  return `Bill ${total} + ${tipPercent}% tip, split ${people} ${people === 1 ? 'way' : 'ways'}`;
+}
+
+// Label for the per-person amount: names the head count.
+export function perPersonLabel(people) {
+  return people === 1 ? 'The only person pays' : `Each of ${people} people pays`;
+}
