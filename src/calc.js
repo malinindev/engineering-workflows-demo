@@ -19,3 +19,9 @@ export function summaryLine({ total, tipPercent, people }) {
 export function perPersonLabel(people) {
   return people === 1 ? 'The only person pays' : `Each of ${people} people pays`;
 }
+
+// Reads a form field as a number. An empty or unparseable entry (the browser reports it as
+// validity.badInput and an empty value) becomes NaN so splitBill rejects it instead of seeing 0.
+export function readNumber(el) {
+  return el.value === '' || el.validity?.badInput ? NaN : Number(el.value);
+}

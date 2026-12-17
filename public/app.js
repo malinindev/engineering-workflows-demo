@@ -1,4 +1,4 @@
-import { perPersonLabel, splitBill, summaryLine } from './calc.js';
+import { perPersonLabel, readNumber, splitBill, summaryLine } from './calc.js';
 
 const form = document.getElementById('form');
 const result = document.getElementById('result');
@@ -7,9 +7,9 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   try {
     const input = {
-      total: Number(document.getElementById('total').value),
-      tipPercent: Number(document.getElementById('tip').value),
-      people: Number(document.getElementById('people').value),
+      total: readNumber(document.getElementById('total')),
+      tipPercent: readNumber(document.getElementById('tip')),
+      people: readNumber(document.getElementById('people')),
     };
     const { tip, grandTotal, perPerson } = splitBill(input);
     result.innerHTML = `<p>${summaryLine(input)}</p>
