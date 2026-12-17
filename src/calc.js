@@ -9,7 +9,8 @@ export function splitBill({ total, tipPercent, people, roundUp = false }) {
   let perPerson = grandTotal / people;
   if (roundUp) {
     // Round to cents first so 55.004 or float noise does not jump to the next whole number.
-    perPerson = Math.ceil(Math.round(perPerson * 100) / 100);
+    // toPrecision drops binary noise, so an exact half-cent (10.005) rounds up like decimal math.
+    perPerson = Math.ceil(Math.round(Number((perPerson * 100).toPrecision(12))) / 100);
     grandTotal = perPerson * people;
   }
   return { tip, grandTotal, perPerson };
