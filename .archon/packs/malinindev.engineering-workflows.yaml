@@ -1,0 +1,7 @@
+# Settings for the engineering-workflows pack in this project.
+settings:
+  verify_command: npm test
+  qa_start_command: node server.js
+  on_plan_approved: .archon/hooks/log-event.sh
+  on_qa_completed: .archon/hooks/log-event.sh
+  on_workflow_completed: .archon/hooks/log-event.sh
