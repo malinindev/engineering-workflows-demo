@@ -36,5 +36,6 @@ result.addEventListener('click', async event => {
     return;
   }
   button.textContent = 'Copied';
-  setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+  clearTimeout(button._t);
+  button._t = setTimeout(() => { button.textContent = 'Copy'; }, 1500);
 });
