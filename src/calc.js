@@ -9,3 +9,39 @@ export function splitBill({ total, tipPercent, people }) {
   const perPerson = grandTotal / people;
   return { tip, grandTotal, perPerson };
 }
+
+const AMOUNT_PATTERN = /^\d+(\.\d+)?$/;
+
+function toCents(amountText) {
+  const [whole, fraction = ''] = amountText.split('.');
+  return Number(whole) * 100 + Math.round(Number(`0.${fraction}`) * 100);
+}
+
+// Reads a bill CSV (header `item,amount`): returns the valid items with amounts in whole cents,
+// the skipped rows (1-based line number and text) and the total in whole cents.
+export function parseBillCsv(text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/);
+  const items = [];
+  const skipped = [];
+  let headerSeen = false;
+
+  lines.forEach((line, index) => {
+    const row = line.trim();
+    if (row === '') return;
+    if (!headerSeen) {
+      headerSeen = true;
+      return;
+    }
+    const lastComma = row.lastIndexOf(',');
+    const name = lastComma === -1 ? '' : row.slice(0, lastComma).trim();
+    const amountText = lastComma === -1 ? '' : row.slice(lastComma + 1).trim();
+    if (!AMOUNT_PATTERN.test(amountText)) {
+      skipped.push({ line: index + 1, text: row });
+      return;
+    }
+    items.push({ name, amountCents: toCents(amountText) });
+  });
+
+  const totalCents = items.reduce((sum, item) => sum + item.amountCents, 0);
+  return { items, skipped, totalCents };
+}
