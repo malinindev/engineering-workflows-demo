@@ -45,9 +45,27 @@ test('does not round up exact whole shares', () => {
 });
 
 test('does not round up a float-noise total', () => {
-  const result = splitBill({ total: 0.1 + 0.2 + 29.7, tipPercent: 0, people: 2, roundUp: true });
-  assert.deepEqual(result.shares, [15, 15]);
+  const noisy = 0.1 * 3 * 10;
+  assert.notEqual(noisy, 3);
+  const result = splitBill({ total: noisy, tipPercent: 0, people: 1, roundUp: true });
+  assert.deepEqual(result.shares, [3]);
   assert.equal(result.extra, 0);
+});
+
+test('returns totals in whole cents that match the shares, also on a half-cent total', () => {
+  for (const roundUp of [false, true]) {
+    const result = splitBill({ total: 20.05, tipPercent: 10, people: 2, roundUp });
+    assert.equal(result.grandTotal, 22.06);
+    assert.equal(result.tip, 2.01);
+    assert.equal(result.extra, Math.round((sum(result.shares) - result.grandTotal) * 100) / 100);
+  }
+  assert.equal(sum(splitBill({ total: 20.05, tipPercent: 10, people: 2 }).shares), 22.06);
+  assert.equal(splitBill({ total: 20.05, tipPercent: 10, people: 2, roundUp: true }).extra, 1.94);
+});
+
+test('rejects more people than the limit', () => {
+  assert.throws(() => splitBill({ total: 100, tipPercent: 10, people: 1001 }), RangeError);
+  assert.equal(splitBill({ total: 100, tipPercent: 10, people: 1000 }).shares.length, 1000);
 });
 
 test('with rounding, shares are whole, not below the cent share, and extra is non-negative', () => {
