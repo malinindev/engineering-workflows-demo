@@ -4,7 +4,7 @@ settings:
   qa_start_command: node server.js
   qa_login: Sign in with the email $DEMO_EMAIL and the password $DEMO_PASSWORD.
   qa_fixtures: test/fixtures
-  publish_gates: claude-pretooluse
+  publish_gates: claude-pretooluse:e0b3b760
   on_plan_approved: .archon/hooks/log-event.sh
   on_qa_completed: .archon/hooks/log-event.sh
   on_workflow_completed: .archon/hooks/log-event.sh
