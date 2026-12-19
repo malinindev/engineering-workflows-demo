@@ -42,7 +42,7 @@ export function parseBillCsv(text) {
       throw new Error(`Line ${index + 1}: expected "name,amount", got "${line}"`);
     }
     amountTexts.push(amountText);
-    items.push({ name, amount: Number(amountText) });
+    items.push({ name, amount: Number(sumInCents([amountText])) / 100 });
   });
 
   if (items.length === 0) throw new Error('No items: the file has a header but no lines');

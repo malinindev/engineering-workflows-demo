@@ -74,3 +74,11 @@ test('rejects amounts too large to be finite', () => {
   rejects(`item,amount\nTea,${'9'.repeat(310)}`, /^Line 2/);
   rejects(`item,amount\nTea,${'9'.repeat(308)}\nTea,${'9'.repeat(308)}`, /^The total is too large/);
 });
+
+test('rounds each item half up exactly, so a single item matches its total', () => {
+  for (const [text, cents] of [['1.005', 1.01], ['2.675', 2.68], ['1.255', 1.26], ['2.385', 2.39], ['3', 3], ['0.1', 0.1]]) {
+    const { items, total } = parseBillCsv(`item,amount\na,${text}\n`);
+    assert.equal(items[0].amount, cents, text);
+    assert.equal(total, cents, text);
+  }
+});
