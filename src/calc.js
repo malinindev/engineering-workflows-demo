@@ -11,8 +11,10 @@ export function splitBill({ total, tipPercent, people }) {
 }
 
 const AMOUNT_PATTERN = /^\d+(\.\d+)?$/;
-// A name ending in `, <digits>` means the row is a comma-decimal amount such as `Tea,1,5`.
-const COMMA_DECIMAL_NAME_PATTERN = /,\s*\d+$/;
+// A name ending in `, <digits>` (optionally signed) with a whole-number last field means the row is a
+// comma-decimal amount such as `Tea,1,5` or `Refund,-1,5`; a last field like `18.50` is a real amount.
+const COMMA_DECIMAL_NAME_PATTERN = /,\s*-?\d+$/;
+const WHOLE_AMOUNT_PATTERN = /^\d+$/;
 
 function toCents(amountText) {
   const [whole, fraction = ''] = amountText.split('.');
@@ -37,7 +39,7 @@ export function parseBillCsv(text) {
     const lastComma = row.lastIndexOf(',');
     const name = lastComma === -1 ? '' : row.slice(0, lastComma).trim();
     const amountText = lastComma === -1 ? '' : row.slice(lastComma + 1).trim();
-    if (!AMOUNT_PATTERN.test(amountText) || COMMA_DECIMAL_NAME_PATTERN.test(name)) {
+    if (!AMOUNT_PATTERN.test(amountText) || (COMMA_DECIMAL_NAME_PATTERN.test(name) && WHOLE_AMOUNT_PATTERN.test(amountText))) {
       skipped.push({ line: index + 1, text: row });
       return;
     }
