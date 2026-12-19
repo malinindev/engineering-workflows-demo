@@ -7,5 +7,10 @@ export function splitBill({ total, tipPercent, people }) {
   const tip = total * (tipPercent / 100);
   const grandTotal = total + tip;
   const perPerson = grandTotal / people;
-  return { tip, grandTotal, perPerson };
+
+  const totalCents = Math.round(grandTotal * 100);
+  const baseCents = Math.floor(totalCents / people);
+  const extraCents = totalCents % people;
+  const shares = Array.from({ length: people }, (_, index) => (baseCents + (index < extraCents ? 1 : 0)) / 100);
+  return { tip, grandTotal, perPerson, shares };
 }
