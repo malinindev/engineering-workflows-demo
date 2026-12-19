@@ -71,6 +71,24 @@ test('keeps a name ending in a number before a decimal amount', () => {
   assert.deepEqual(bill.skipped, []);
 });
 
+test('keeps a name ending in a number before a whole-number amount', () => {
+  const bill = parseBillCsv('item,amount\nDinner combo, 2, 18\nWater,2.00');
+  assert.deepEqual(bill.items, [
+    { name: 'Dinner combo, 2', amountCents: 1800 },
+    { name: 'Water', amountCents: 200 },
+  ]);
+  assert.deepEqual(bill.skipped, []);
+  assert.equal(bill.totalCents, 2000);
+});
+
+test('keeps cents exact up to the safe range and skips amounts beyond it', () => {
+  const bill = parseBillCsv('item,amount\nbig,90071992547409.90\nover,90071992547409.92\nhuge,100000000000000.01\nlast,0.01\nno room,0.01\nrounds,0.005');
+  assert.deepEqual(bill.items.map((item) => item.name), ['big', 'last']);
+  assert.deepEqual(bill.skipped.map((row) => row.line), [3, 4, 6, 7]);
+  assert.equal(bill.totalCents, 9007199254740991);
+  assert.equal(parseBillCsv('item,amount\nrounds,0.005\nless,0.004').totalCents, 1);
+});
+
 test('sums in whole cents without float drift', () => {
   const bill = parseBillCsv('item,amount\na,0.10\nb,0.20\nc,0.70\nd,1.15');
   assert.equal(bill.totalCents, 215);

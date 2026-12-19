@@ -11,14 +11,16 @@ export function splitBill({ total, tipPercent, people }) {
 }
 
 const AMOUNT_PATTERN = /^\d+(\.\d+)?$/;
-// A name ending in `, <digits>` (optionally signed) with a whole-number last field means the row is a
-// comma-decimal amount such as `Tea,1,5` or `Refund,-1,5`; a last field like `18.50` is a real amount.
-const COMMA_DECIMAL_NAME_PATTERN = /,\s*-?\d+$/;
-const WHOLE_AMOUNT_PATTERN = /^\d+$/;
+// A row ending in `,<digits>,<digits>` with no space around either comma is a comma-decimal amount such
+// as `Tea,1,5` or `Refund,-1,5`; `Dinner combo, 2, 18` and `Dinner combo, 2,18.50` are named items.
+const COMMA_DECIMAL_ROW_PATTERN = /,-?\d+,\d+$/;
 
+// Exact, in whole cents, rounding a third fraction digit of 5 or more up; null beyond the safe integer range.
 function toCents(amountText) {
   const [whole, fraction = ''] = amountText.split('.');
-  return Number(whole) * 100 + Math.round(Number(`0.${fraction}`) * 100);
+  const [tens = '0', units = '0', thirdDigit = '0'] = fraction;
+  const cents = BigInt(whole) * 100n + BigInt(tens + units) + (Number(thirdDigit) >= 5 ? 1n : 0n);
+  return cents <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(cents) : null;
 }
 
 // Reads a bill CSV (header `item,amount`): returns the valid items with amounts in whole cents,
@@ -28,6 +30,7 @@ export function parseBillCsv(text) {
   const items = [];
   const skipped = [];
   let headerSeen = false;
+  let totalCents = 0;
 
   lines.forEach((line, index) => {
     const row = line.trim();
@@ -39,13 +42,14 @@ export function parseBillCsv(text) {
     const lastComma = row.lastIndexOf(',');
     const name = lastComma === -1 ? '' : row.slice(0, lastComma).trim();
     const amountText = lastComma === -1 ? '' : row.slice(lastComma + 1).trim();
-    if (!AMOUNT_PATTERN.test(amountText) || (COMMA_DECIMAL_NAME_PATTERN.test(name) && WHOLE_AMOUNT_PATTERN.test(amountText))) {
+    const amountCents = AMOUNT_PATTERN.test(amountText) && !COMMA_DECIMAL_ROW_PATTERN.test(row) ? toCents(amountText) : null;
+    if (amountCents === null || totalCents + amountCents > Number.MAX_SAFE_INTEGER) {
       skipped.push({ line: index + 1, text: row });
       return;
     }
-    items.push({ name, amountCents: toCents(amountText) });
+    items.push({ name, amountCents });
+    totalCents += amountCents;
   });
 
-  const totalCents = items.reduce((sum, item) => sum + item.amountCents, 0);
   return { items, skipped, totalCents };
 }
