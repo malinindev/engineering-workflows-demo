@@ -31,11 +31,11 @@ test('one person pays everything and a zero bill costs nothing', () => {
 });
 
 test('shares are whole cents that add up to the grand total', () => {
-  for (const [total, tipPercent, people] of [[0.1 + 0.2, 0, 3], [19.99, 15, 4], [19.99, 15, 7]]) {
+  for (const [total, tipPercent, people] of [[0.1 + 0.2, 0, 3], [19.99, 15, 4], [19.99, 15, 5], [19.99, 15, 7]]) {
     const { shares, grandTotal } = splitBill({ total, tipPercent, people });
     const cents = toCents(shares);
     assert.equal(shares.length, people);
-    assert.ok(shares.every((share) => Number.isInteger(Math.round(share * 100)) && Math.abs(share * 100 - Math.round(share * 100)) < 1e-9));
+    assert.ok(shares.every((share, index) => cents[index] / 100 === share));
     assert.equal(sum(cents), Math.round(grandTotal * 100));
     assert.ok(cents.every((cent, index) => index === 0 || cent <= cents[index - 1]));
     assert.ok(cents[0] - cents[cents.length - 1] <= 1);
@@ -44,4 +44,11 @@ test('shares are whole cents that add up to the grand total', () => {
 
 test('rejects zero people', () => {
   assert.throws(() => splitBill({ total: 100, tipPercent: 10, people: 0 }), RangeError);
+});
+
+test('accepts up to 1000 people and rejects more', () => {
+  assert.equal(splitBill({ total: 100, tipPercent: 0, people: 1000 }).shares.length, 1000);
+  for (const people of [1001, 2 ** 32, 1e8, Infinity]) {
+    assert.throws(() => splitBill({ total: 100, tipPercent: 0, people }), RangeError);
+  }
 });
