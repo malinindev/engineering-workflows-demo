@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { splitBill } from '../src/calc.js';
+import { formatMoneyInput, splitBill } from '../src/calc.js';
 
 const sum = (values) => Math.round(values.reduce((total, value) => total + value * 100, 0)) / 100;
 
@@ -89,4 +89,17 @@ test('rejects zero people, with or without rounding', () => {
 test('rejects a negative total or tip', () => {
   assert.throws(() => splitBill({ total: -1, tipPercent: 10, people: 2, roundUp: true }), RangeError);
   assert.throws(() => splitBill({ total: 1, tipPercent: -10, people: 2 }), RangeError);
+});
+
+test('formatMoneyInput shows a typed or stepped amount with two decimals', () => {
+  assert.equal(formatMoneyInput('100.1'), '100.10');
+  assert.equal(formatMoneyInput('25.5'), '25.50');
+  assert.equal(formatMoneyInput('100'), '100.00');
+  assert.equal(formatMoneyInput('0'), '0.00');
+  assert.equal(formatMoneyInput('100.00'), '100.00');
+});
+
+test('formatMoneyInput leaves empty or invalid text alone', () => {
+  assert.equal(formatMoneyInput(''), '');
+  assert.equal(formatMoneyInput('  '), '  ');
 });

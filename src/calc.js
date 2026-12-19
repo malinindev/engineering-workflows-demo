@@ -21,3 +21,9 @@ export function splitBill({ total, tipPercent, people, roundUp = false }) {
   const extraCents = paidCents.reduce((sum, cents) => sum + cents, 0) - grandTotalCents;
   return { tip, grandTotal, perPerson, shares, extra: extraCents / 100 };
 }
+
+export function formatMoneyInput(text) {
+  const amount = Number(text);
+  if (text.trim() === '' || !Number.isFinite(amount)) return text;
+  return amount.toFixed(2);
+}
