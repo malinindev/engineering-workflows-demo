@@ -48,13 +48,14 @@ test('tolerates a BOM, CRLF, blank lines and whitespace', () => {
 });
 
 test('skips negative and comma-decimal amounts', () => {
-  const bill = parseBillCsv('item,amount\nRefund,-5.00\nTea,1,5 EUR\nCake,2');
+  const bill = parseBillCsv('item,amount\nRefund,-5.00\nTea,1,5\nCoffee,2,50\nCake,2');
   assert.deepEqual(bill.items, [
     { name: 'Cake', amountCents: 200 },
   ]);
   assert.deepEqual(bill.skipped, [
     { line: 2, text: 'Refund,-5.00' },
-    { line: 3, text: 'Tea,1,5 EUR' },
+    { line: 3, text: 'Tea,1,5' },
+    { line: 4, text: 'Coffee,2,50' },
   ]);
 });
 
