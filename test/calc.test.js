@@ -82,3 +82,16 @@ test('rounds each item half up exactly, so a single item matches its total', () 
     assert.equal(total, cents, text);
   }
 });
+
+test('accepts a decimal amount without a digit before the point', () => {
+  assert.deepEqual(parseBillCsv('item,amount\nSauce,.50'), { items: [{ name: 'Sauce', amount: 0.5 }], total: 0.5 });
+  assert.equal(parseBillCsv('item,amount\na,.5\nb,.255\nc,2').total, 2.76);
+  assert.equal(parseBillCsv('item,amount\na,.005').total, 0.01);
+  assert.equal(parseBillCsv('item,amount\na,.0').total, 0);
+});
+
+test('rejects amounts that are not plain non-negative decimals', () => {
+  for (const text of ['.', '1.', '-.5', '+.5', '..5', '.5.', '1e2', '.5e1', '0x10', '1 2', '1,5']) {
+    rejects(`item,amount\nTea,${text}`, /^Line 2/);
+  }
+});

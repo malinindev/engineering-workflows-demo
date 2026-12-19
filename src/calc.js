@@ -10,7 +10,7 @@ export function splitBill({ total, tipPercent, people }) {
   return { tip, grandTotal, perPerson };
 }
 
-const AMOUNT_PATTERN = /^\d+(\.\d+)?$/;
+const AMOUNT_PATTERN = /^(\d+(\.\d+)?|\.\d+)$/;
 
 // Sums decimal strings exactly (as scaled integers), then rounds the sum half up to whole cents.
 function sumInCents(amountTexts) {
