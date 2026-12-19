@@ -11,9 +11,9 @@ export function splitBill({ total, tipPercent, people }) {
 }
 
 const AMOUNT_PATTERN = /^\d+(\.\d+)?$/;
-// A row ending in `,<digits>,<digits>` with no space around either comma is a comma-decimal amount such
-// as `Tea,1,5` or `Refund,-1,5`; `Dinner combo, 2, 18` and `Dinner combo, 2,18.50` are named items.
-const COMMA_DECIMAL_ROW_PATTERN = /,-?\d+,\d+$/;
+// A row ending in `,<digits>,<digits>` with no space after the last comma is a comma-decimal amount such
+// as `Tea,1,5`, `Tea, 1,5` or `Refund, -1,5`; `Dinner combo, 2, 18` and `Dinner combo, 2,18.50` are named items.
+const COMMA_DECIMAL_ROW_PATTERN = /,\s*-?\d+,\d+$/;
 
 // Exact, in whole cents, rounding a third fraction digit of 5 or more up; null beyond the safe integer range.
 function toCents(amountText) {
