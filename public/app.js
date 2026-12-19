@@ -1,14 +1,22 @@
-import { splitBill } from './calc.js';
+import { formatMoneyInput, splitBill } from './calc.js';
 
 const form = document.getElementById('form');
 const result = document.getElementById('result');
+const totalInput = document.getElementById('total');
+
+const showTotalWithTwoDecimals = () => {
+  totalInput.value = formatMoneyInput(totalInput.value);
+};
+
+totalInput.addEventListener('change', showTotalWithTwoDecimals);
 
 form.addEventListener('submit', event => {
   event.preventDefault();
+  showTotalWithTwoDecimals();
   try {
     const roundUp = document.getElementById('round-up').checked;
     const { tip, grandTotal, shares, extra } = splitBill({
-      total: Number(document.getElementById('total').value),
+      total: Number(totalInput.value),
       tipPercent: Number(document.getElementById('tip').value),
       people: Number(document.getElementById('people').value),
       roundUp,
