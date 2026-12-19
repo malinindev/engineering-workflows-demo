@@ -56,3 +56,21 @@ test('rejects a file with no items', () => {
   rejects('item,amount', /^No items/);
   rejects('', /^Line 1/);
 });
+
+test('rejects a header with surrounding whitespace', () => {
+  rejects('item,amount \nTea,2', /^Line 1/);
+  rejects(' item,amount\nTea,2', /^Line 1/);
+});
+
+test('sums exactly before rounding to cents', () => {
+  assert.equal(parseBillCsv('item,amount\nTea,1.255\nTea,1.255').total, 2.51);
+  assert.equal(parseBillCsv('item,amount\na,1.255\nb,2.385').total, 3.64);
+  assert.equal(parseBillCsv('item,amount\na,0.005').total, 0.01);
+  assert.equal(parseBillCsv('item,amount\na,0.004').total, 0);
+  assert.equal(parseBillCsv('item,amount\na,0.50').total, 0.5);
+});
+
+test('rejects amounts too large to be finite', () => {
+  rejects(`item,amount\nTea,${'9'.repeat(310)}`, /^Line 2/);
+  rejects(`item,amount\nTea,${'9'.repeat(308)}\nTea,${'9'.repeat(308)}`, /^The total is too large/);
+});
