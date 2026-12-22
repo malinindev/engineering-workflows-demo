@@ -18,11 +18,12 @@
       </form>
       <section id="result" aria-live="polite"></section>
       <button id="save" type="button" hidden>Save</button>
-      <p id="status" role="status" aria-live="polite"></p>
+      <p id="status" role="status" aria-live="polite"><span id="status-message"></span> <button id="undo" type="button" hidden>Undo</button></p>
       <section id="history" aria-labelledby="history-heading">
         <h2 id="history-heading">History</h2>
         <p id="history-notice"></p>
         <ul id="history-list"></ul>
+        <button id="download-csv" type="button" hidden>Download CSV</button>
       </section>
     </main>
     <script type="module" src="/app.js"></script>
