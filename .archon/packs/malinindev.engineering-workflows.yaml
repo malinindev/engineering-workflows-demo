@@ -1,10 +1,21 @@
 # Settings for the engineering-workflows pack in this project.
 settings:
-  verify_command: npm test
+  commit_checks: git ls-files -z '*.js' | xargs -0 -n1 node --check
+  final_checks: |
+    npm test
+    test -z "$(git diff --name-only origin/main...HEAD)" || git diff --name-only origin/main...HEAD | grep -qx CHANGELOG.md || { echo "CHANGELOG.md has no line for this change"; exit 1; }
+  publish_gates: claude-pretooluse:e0b3b760=grep -qx CHANGELOG.md
+  required_mcp: "context7: resolve the library id of the library named react"
+  start_checks: |
+    /csv/i test -f test/fixtures/bill.csv
   qa_start_command: node server.js
-  qa_login: Sign in with the email $DEMO_EMAIL and the password $DEMO_PASSWORD.
+  qa_login_test: |
+    await page.goto('/login.html');
+    await page.getByLabel('Email').fill(process.env.DEMO_EMAIL);
+    await page.getByLabel('Password').fill(process.env.DEMO_PASSWORD);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByRole('heading', { name: 'Split the bill' }).waitFor();
   qa_fixtures: test/fixtures
-  publish_gates: claude-pretooluse:e0b3b760
   on_plan_approved: .archon/hooks/log-event.sh
   on_qa_completed: .archon/hooks/log-event.sh
   on_workflow_completed: .archon/hooks/log-event.sh
