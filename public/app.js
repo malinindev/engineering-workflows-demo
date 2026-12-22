@@ -71,6 +71,7 @@ function showHistory() {
       return item;
     }),
   );
+  return available;
 }
 
 form.addEventListener('submit', event => {
@@ -87,7 +88,7 @@ form.addEventListener('submit', event => {
       <p>Total with tip: <strong id="grand-total">${grandTotal}</strong></p>
       <p>Each person pays: <strong id="per-person">${perPerson}</strong></p>`;
     lastCalculation = numbers;
-    saveButton.hidden = !history.list().available;
+    saveButton.hidden = !showHistory();
   } catch (error) {
     result.innerHTML = `<p role="alert">${error.message}</p>`;
     hideSave();

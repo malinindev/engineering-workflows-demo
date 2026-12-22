@@ -327,3 +327,13 @@ test('storage that fails after startup reports unavailable and save fails loudly
   assert.throws(() => saveBill(history), /revoked/);
   assert.throws(() => history.remove('x'), /revoked/);
 });
+
+test('an item whose id differs from its storage key is broken and left in storage', () => {
+  const storage = fakeStorage();
+  storage.map.set(`${BILL_KEY}x1`, JSON.stringify(storedBill({ id: 'x2' })));
+  const history = createHistory(storage);
+  const { bills, unreadable } = history.list();
+  assert.equal(bills.length, 0);
+  assert.equal(unreadable, true);
+  assert.ok(storage.map.has(`${BILL_KEY}x1`));
+});

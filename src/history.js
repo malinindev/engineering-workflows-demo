@@ -84,7 +84,8 @@ export function createHistory(storage) {
       const text = storage.getItem(key);
       if (text === null) continue;
       const bill = readBill(text);
-      if (bill) bills.push(bill);
+      // An id that differs from its key could not be removed again by that id.
+      if (bill && key === `${BILL_PREFIX}${bill.id}`) bills.push(bill);
       else unreadable = true;
     }
     bills.sort(
