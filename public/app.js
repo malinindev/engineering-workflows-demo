@@ -75,7 +75,7 @@ function showHistory() {
 
 form.addEventListener('submit', event => {
   event.preventDefault();
-  status.textContent = '';
+  if (!undoOffer) status.textContent = '';
   try {
     const numbers = {
       total: Number(document.getElementById('total').value),
@@ -116,7 +116,7 @@ function loadBill(id) {
   document.getElementById('tip').value = bill.tipPercent;
   document.getElementById('people').value = bill.people;
   result.innerHTML = '';
-  status.textContent = '';
+  if (!undoOffer) status.textContent = '';
   hideSave();
   document.getElementById('total').focus();
 }
@@ -166,7 +166,7 @@ downloadButton.addEventListener('click', () => {
   link.href = url;
   link.download = 'bill-history.csv';
   link.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 });
 
 for (const field of numberFields) field.addEventListener('input', hideSave);

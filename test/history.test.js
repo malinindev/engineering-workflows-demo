@@ -175,6 +175,7 @@ test('skips each kind of broken item, reports it and leaves it in storage', () =
     numberName: JSON.stringify(storedBill({ id: 'b10', number: 10, name: 7 })),
     badTime: JSON.stringify(storedBill({ id: 'b11', number: 11, savedAt: 'later' })),
     negativeTotal: JSON.stringify(storedBill({ id: 'b12', number: 12, total: -5 })),
+    numberId: JSON.stringify(storedBill({ id: 13, number: 13 })),
     nullItem: 'null',
   };
   for (const [name, value] of Object.entries(broken)) storage.map.set(`${BILL_KEY}${name}`, value);
