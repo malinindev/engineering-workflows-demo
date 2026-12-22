@@ -1,9 +1,10 @@
-// Serves the app: public/ as static files and src/calc.js for the browser. When DEMO_EMAIL and
+// Serves the app: public/ as static files and the shared modules of src/ for the browser. When DEMO_EMAIL and
 // DEMO_PASSWORD are set, the app asks to sign in with them first.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
+const sharedModules = { '/calc.js': 'src/calc.js', '/history.js': 'src/history.js', '/historyCsv.js': 'src/historyCsv.js' };
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const port = Number(process.env.PORT) || 3000;
 const account = process.env.DEMO_EMAIL && process.env.DEMO_PASSWORD ? { email: process.env.DEMO_EMAIL, password: process.env.DEMO_PASSWORD } : null;
@@ -25,7 +26,7 @@ createServer(async (request, response) => {
   const path = new URL(request.url, 'http://localhost').pathname;
   if (request.method === 'POST' && path === '/login') return signIn(request, response);
   if (!signedIn(request) && !['/login.html', '/style.css'].includes(path)) return response.writeHead(303, { location: '/login.html' }).end();
-  const file = path === '/calc.js' ? 'src/calc.js' : join('public', normalize(path === '/' ? '/index.html' : path));
+  const file = sharedModules[path] ?? join('public', normalize(path === '/' ? '/index.html' : path));
   try {
     const body = await readFile(file);
     response.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' });
