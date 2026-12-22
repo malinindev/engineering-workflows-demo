@@ -15,3 +15,7 @@ test('shows money with two decimals', () => {
   assert.equal(formatMoney(110 / 3), '36.67');
   assert.equal(formatMoney(0), '0.00');
 });
+
+test('shows huge money without an exponent', () => {
+  assert.equal(formatMoney(1e21), '1000000000000000000000.00');
+});

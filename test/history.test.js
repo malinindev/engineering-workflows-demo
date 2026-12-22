@@ -252,3 +252,78 @@ test('recognizes history keys and a full clear as history changes', () => {
   assert.equal(isHistoryChange(null), true);
   assert.equal(isHistoryChange('theme'), false);
 });
+
+// Another tab acts in the middle of an action of this one: `onFirstWrite` runs just before the
+// first write of the history under test.
+function interleaved(storage, onFirstWrite) {
+  let fired = false;
+  return {
+    get length() {
+      return storage.length;
+    },
+    key: (index) => storage.key(index),
+    getItem: (key) => storage.getItem(key),
+    removeItem: (key) => storage.removeItem(key),
+    setItem: (key, value) => {
+      if (!fired) {
+        fired = true;
+        onFirstWrite();
+      }
+      storage.setItem(key, value);
+    },
+  };
+}
+
+test('two tabs saving at once get distinct numbers and names', () => {
+  const storage = fakeStorage();
+  const other = createHistory(storage);
+  fillTo(other, 49);
+  const history = createHistory(interleaved(storage, () => saveBill(other)));
+  saveBill(history);
+  const { bills } = other.list();
+  assert.equal(new Set(bills.map((bill) => bill.number)).size, bills.length);
+  assert.equal(new Set(bills.map((bill) => bill.name)).size, bills.length);
+});
+
+test('two tabs saving at once keep at most 50 bills', () => {
+  const storage = fakeStorage();
+  const other = createHistory(storage);
+  fillTo(other, 49);
+  const history = createHistory(interleaved(storage, () => saveBill(other)));
+  const { removed } = saveBill(history);
+  assert.equal(other.list().bills.length, 50);
+  assert.equal(removed.name, 'Bill 1');
+  saveBill(history);
+  assert.equal(other.list().bills.length, 50);
+});
+
+test('a restore racing a save keeps at most 50 bills', () => {
+  const storage = fakeStorage();
+  const other = createHistory(storage);
+  fillTo(other, 50);
+  const deleted = other.remove(other.list().bills[2].id);
+  const history = createHistory(interleaved(storage, () => saveBill(other)));
+  history.restore(deleted);
+  assert.equal(other.list().bills.length, 50);
+});
+
+test('bills with the same number list the later save first', () => {
+  const storage = fakeStorage();
+  withStoredBill(storage, storedBill({ id: 'a', number: 5, name: 'Earlier', savedAt: '2026-12-01T10:00:00.000Z' }));
+  withStoredBill(storage, storedBill({ id: 'b', number: 5, name: 'Later', savedAt: '2026-12-02T10:00:00.000Z' }));
+  assert.deepEqual(names(createHistory(storage)), ['Later', 'Earlier']);
+});
+
+test('storage that fails after startup reports unavailable and save fails loudly', () => {
+  const storage = fakeStorage();
+  const history = createHistory(storage);
+  saveBill(history, 'Kept');
+  const throwing = () => {
+    throw new Error('revoked');
+  };
+  storage.getItem = throwing;
+  storage.key = throwing;
+  assert.deepEqual(history.list(), { available: false, bills: [], unreadable: false });
+  assert.throws(() => saveBill(history), /revoked/);
+  assert.throws(() => history.remove('x'), /revoked/);
+});

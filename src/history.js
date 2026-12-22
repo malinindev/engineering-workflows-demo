@@ -3,6 +3,8 @@ import { splitBill } from './calc.js';
 export const MAX_BILLS = 50;
 export const MAX_NAME_LENGTH = 40;
 
+const MAX_NUMBER_ATTEMPTS = 5;
+
 const PREFIX = 'splitbill.history.';
 const BILL_PREFIX = `${PREFIX}bill.`;
 const COUNTER_KEY = `${PREFIX}counter`;
@@ -72,9 +74,8 @@ export function createHistory(storage) {
     if (!available) throw new Error('the history storage is not available');
   }
 
-  function list() {
-    if (!available) return { available: false, bills: [], unreadable: false };
-
+  // Reads every bill, newest first; a storage that fails here throws.
+  function readList() {
     const bills = [];
     let unreadable = false;
     for (let index = 0; index < storage.length; index += 1) {
@@ -86,8 +87,22 @@ export function createHistory(storage) {
       if (bill) bills.push(bill);
       else unreadable = true;
     }
-    bills.sort((first, second) => second.number - first.number);
+    bills.sort(
+      (first, second) =>
+        second.number - first.number ||
+        Date.parse(second.savedAt) - Date.parse(first.savedAt) ||
+        second.id.localeCompare(first.id),
+    );
     return { available: true, bills, unreadable };
+  }
+
+  function list() {
+    if (!available) return { available: false, bills: [], unreadable: false };
+    try {
+      return readList();
+    } catch {
+      return { available: false, bills: [], unreadable: false };
+    }
   }
 
   function readCounter() {
@@ -95,10 +110,22 @@ export function createHistory(storage) {
     return isWholeNumberFrom1(value) ? value : 0;
   }
 
-  function removeOldest(bills) {
-    const oldest = bills.at(-1);
-    storage.removeItem(`${BILL_PREFIX}${oldest.id}`);
-    return oldest;
+  function nextNumber(bills) {
+    return Math.max(readCounter(), bills[0]?.number ?? 0) + 1;
+  }
+
+  // Another tab may have written in between, so the cap is applied to what storage holds now,
+  // never to an earlier snapshot. The bill `keptId` is never the one removed.
+  function enforceCap(keptId) {
+    let { bills } = readList();
+    let firstRemoved = null;
+    while (bills.length > MAX_BILLS) {
+      const oldest = bills.findLast((bill) => bill.id !== keptId);
+      storage.removeItem(`${BILL_PREFIX}${oldest.id}`);
+      firstRemoved ??= oldest;
+      bills = bills.filter((bill) => bill !== oldest);
+    }
+    return firstRemoved;
   }
 
   function save({ name, total, tipPercent, people }) {
@@ -106,28 +133,32 @@ export function createHistory(storage) {
     if (name.length > MAX_NAME_LENGTH) throw new RangeError(`name must have at most ${MAX_NAME_LENGTH} characters`);
     splitBill({ total, tipPercent, people });
 
-    const { bills } = list();
-    const number = Math.max(readCounter(), bills[0]?.number ?? 0) + 1;
-    const stored = {
-      id: newId(),
-      number,
-      name: name.trim() === '' ? `Bill ${number}` : name,
-      savedAt: new Date().toISOString(),
-      total,
-      tipPercent,
-      people,
-    };
+    const id = newId();
+    const savedAt = new Date().toISOString();
+    let number = nextNumber(readList().bills);
+    let text;
     // The counter goes first: a failed write then skips a number and never loses the order.
-    storage.setItem(COUNTER_KEY, String(number));
-    storage.setItem(`${BILL_PREFIX}${stored.id}`, toStoredText(stored));
+    function write() {
+      storage.setItem(COUNTER_KEY, String(number));
+      text = toStoredText({ id, number, name: name.trim() === '' ? `Bill ${number}` : name, savedAt, total, tipPercent, people });
+      storage.setItem(`${BILL_PREFIX}${id}`, text);
+    }
+    write();
 
-    const removed = bills.length >= MAX_BILLS ? removeOldest(bills) : null;
-    return { bill: readBill(toStoredText(stored)), removed };
+    // Two tabs can pick the same number; the one that sees the clash moves to a fresh number.
+    for (let attempt = 0; attempt < MAX_NUMBER_ATTEMPTS; attempt += 1) {
+      const { bills } = readList();
+      if (!bills.some((bill) => bill.id !== id && bill.number === number)) break;
+      number = nextNumber(bills);
+      write();
+    }
+
+    return { bill: readBill(text), removed: enforceCap(id) };
   }
 
   function remove(id) {
     requireAvailable();
-    const bill = list().bills.find((candidate) => candidate.id === id);
+    const bill = readList().bills.find((candidate) => candidate.id === id);
     if (!bill) return null;
     storage.removeItem(`${BILL_PREFIX}${id}`);
     return bill;
@@ -135,10 +166,8 @@ export function createHistory(storage) {
 
   function restore(bill) {
     requireAvailable();
-    const others = list().bills.filter((candidate) => candidate.id !== bill.id);
     storage.setItem(`${BILL_PREFIX}${bill.id}`, toStoredText(bill));
-    const removed = others.length >= MAX_BILLS ? removeOldest(others) : null;
-    return { removed };
+    return { removed: enforceCap(bill.id) };
   }
 
   return { list, save, remove, restore };
