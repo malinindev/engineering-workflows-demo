@@ -1,6 +1,6 @@
 import { splitBill, formatMoney } from './calc.js';
 import { historyToCsv } from './historyCsv.js';
-import { createHistory, isHistoryChange, MAX_BILLS } from './history.js';
+import { createHistory, isHistoryChange, MAX_BILLS, MAX_NAME_LENGTH } from './history.js';
 
 const form = document.getElementById('form');
 const result = document.getElementById('result');
@@ -21,8 +21,10 @@ function getStorage() {
   }
 }
 
+nameField.maxLength = MAX_NAME_LENGTH;
 const history = createHistory(getStorage());
 const UNDO_MILLISECONDS = 10_000;
+const DOWNLOAD_URL_MILLISECONDS = 10_000;
 let lastCalculation = null;
 let undoOffer = null;
 
@@ -167,7 +169,7 @@ downloadButton.addEventListener('click', () => {
   link.href = url;
   link.download = 'bill-history.csv';
   link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_URL_MILLISECONDS);
 });
 
 for (const field of numberFields) field.addEventListener('input', hideSave);
