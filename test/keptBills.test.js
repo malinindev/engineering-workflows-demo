@@ -16,6 +16,13 @@ function fakeStorage(initial = {}) {
   };
 }
 
+const failingWrites = (stored = null) => ({
+  getItem: () => stored,
+  setItem: () => {
+    throw new Error('full');
+  },
+});
+
 const silent = (run) => {
   const warn = console.warn;
   console.warn = () => {};
@@ -181,4 +188,49 @@ test('money of 1e21 has no exponent', () => {
 test('a bill line holds its three values, and says 1 person for one', () => {
   assert.equal(describeKeptBill(bill(110, 2, 55)), 'Total with tip 110.00 · 2 people · 55.00 each');
   assert.match(describeKeptBill(bill(40, 1, 40)), /· 1 person ·/);
+});
+
+test('removing position 1 of three bills keeps the others in order and stores them', () => {
+  const storage = fakeStorage();
+  const kept = createKeptBills(() => storage);
+  kept.add(bill(30, 3, 10));
+  kept.add(bill(20, 2, 10));
+  kept.add(bill(10, 1, 10));
+  assert.deepEqual(kept.remove(1), [bill(10, 1, 10), bill(30, 3, 10)]);
+  assert.deepEqual(JSON.parse(storage.items[KEY]), [bill(10, 1, 10), bill(30, 3, 10)]);
+});
+
+test('removing the only bill leaves an empty stored list', () => {
+  const storage = fakeStorage();
+  const kept = createKeptBills(() => storage);
+  kept.add(bill(110, 2, 55));
+  assert.deepEqual(kept.remove(0), []);
+  assert.deepEqual(JSON.parse(storage.items[KEY]), []);
+});
+
+test('removing a position outside the list changes nothing', () => {
+  const kept = createKeptBills(() => fakeStorage());
+  kept.add(bill(110, 2, 55));
+  for (const position of [-1, 1, 0.5, Number.NaN]) {
+    assert.deepEqual(kept.remove(position), [bill(110, 2, 55)]);
+  }
+});
+
+test('remove all leaves an empty stored list', () => {
+  const storage = fakeStorage();
+  const kept = createKeptBills(() => storage);
+  kept.add(bill(110, 2, 55));
+  kept.add(bill(50, 5, 10));
+  assert.deepEqual(kept.removeAll(), []);
+  assert.deepEqual(JSON.parse(storage.items[KEY]), []);
+});
+
+test('with storage that cannot be written, removing still changes the list on the page', () => {
+  const kept = createKeptBills(() => failingWrites());
+  silent(() => {
+    kept.add(bill(110, 2, 55));
+    kept.add(bill(50, 5, 10));
+    assert.deepEqual(kept.remove(0), [bill(110, 2, 55)]);
+    assert.deepEqual(kept.removeAll(), []);
+  });
 });

@@ -58,6 +58,17 @@ export function createKeptBills(getStorage) {
       writeStoredBills(getStorage, bills);
       return bills;
     },
+    remove(position) {
+      if (!Number.isInteger(position) || position < 0 || position >= bills.length) return bills;
+      bills = bills.filter((_, index) => index !== position);
+      writeStoredBills(getStorage, bills);
+      return bills;
+    },
+    removeAll() {
+      bills = [];
+      writeStoredBills(getStorage, bills);
+      return bills;
+    },
   };
 }
 
