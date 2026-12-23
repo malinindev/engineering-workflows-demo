@@ -17,3 +17,4 @@ button { background: #1d1d1b; color: #fff; border: 0; border-radius: 0.25rem; cu
 #kept li form { display: flex; flex-wrap: wrap; gap: 0.5rem; flex: 1 1 100%; order: 1; }
 #kept li form input { flex: 1 1 8rem; min-width: 0; }
 #kept li form p { flex: 1 1 100%; margin: 0; color: #b00020; }
+#kept-total { margin: 0.75rem 0 0; font-weight: 600; }

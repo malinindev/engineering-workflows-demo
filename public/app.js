@@ -1,10 +1,11 @@
 import { splitBill } from './calc.js';
-import { NAME_MAX_LENGTH, createKeptBills, describeKeptBill, formatMoney } from './keptBills.js';
+import { NAME_MAX_LENGTH, createKeptBills, describeKeptBill, describeKeptBillsTotal, formatMoney } from './keptBills.js';
 
 const form = document.getElementById('form');
 const result = document.getElementById('result');
 const keptSection = document.getElementById('kept');
 const keptList = document.getElementById('kept-list');
+const keptTotal = document.getElementById('kept-total');
 const removeAllButton = document.getElementById('remove-all');
 const keptBills = createKeptBills(() => localStorage);
 
@@ -75,6 +76,9 @@ function renderKeptBills(editingPosition) {
       return item;
     }),
   );
+  const totalText = describeKeptBillsTotal(keptBills.list());
+  keptTotal.textContent = totalText ?? '';
+  keptTotal.hidden = totalText === null;
   keptSection.hidden = keptBills.list().length === 0;
   removeAllButton.hidden = keptBills.list().length < 2;
 }
