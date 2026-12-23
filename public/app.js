@@ -1,5 +1,5 @@
 import { splitBill } from './calc.js';
-import { createKeptBills, describeKeptBill, formatMoney } from './keptBills.js';
+import { NAME_MAX_LENGTH, createKeptBills, describeKeptBill, formatMoney } from './keptBills.js';
 
 const form = document.getElementById('form');
 const result = document.getElementById('result');
@@ -8,7 +8,43 @@ const keptList = document.getElementById('kept-list');
 const removeAllButton = document.getElementById('remove-all');
 const keptBills = createKeptBills(() => localStorage);
 
-function renderKeptBills() {
+function createNameForm(position, currentName) {
+  const nameForm = document.createElement('form');
+  const field = document.createElement('input');
+  const saveButton = document.createElement('button');
+  const message = document.createElement('p');
+  field.type = 'text';
+  field.maxLength = NAME_MAX_LENGTH;
+  field.value = currentName ?? '';
+  field.setAttribute('aria-label', 'Bill name');
+  field.setAttribute('aria-describedby', `name-message-${position}`);
+  saveButton.type = 'submit';
+  saveButton.textContent = 'Save';
+  message.id = `name-message-${position}`;
+  message.setAttribute('role', 'alert');
+  message.hidden = true;
+  message.textContent = 'The name cannot be only spaces.';
+  nameForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (keptBills.rename(position, field.value).refused) {
+      message.hidden = false;
+      return;
+    }
+    closeNameForm(position);
+  });
+  nameForm.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeNameForm(position);
+  });
+  nameForm.append(field, saveButton, message);
+  return nameForm;
+}
+
+function closeNameForm(position) {
+  renderKeptBills();
+  keptList.querySelectorAll('.name-button')[position]?.focus();
+}
+
+function renderKeptBills(editingPosition) {
   keptList.replaceChildren(
     ...keptBills.list().map((bill, position) => {
       const item = document.createElement('li');
@@ -16,13 +52,26 @@ function renderKeptBills() {
       const removeButton = document.createElement('button');
       text.textContent = describeKeptBill(bill);
       removeButton.type = 'button';
+      removeButton.className = 'remove-button';
       removeButton.textContent = 'Remove';
       removeButton.addEventListener('click', () => {
         keptBills.remove(position);
         renderKeptBills();
         focusAfterRemoval(position);
       });
-      item.append(text, removeButton);
+      if (position === editingPosition) {
+        item.append(text, createNameForm(position, bill.name), removeButton);
+        return item;
+      }
+      const nameButton = document.createElement('button');
+      nameButton.type = 'button';
+      nameButton.className = 'name-button';
+      nameButton.textContent = 'Name';
+      nameButton.addEventListener('click', () => {
+        renderKeptBills(position);
+        keptList.querySelector('input').focus();
+      });
+      item.append(text, nameButton, removeButton);
       return item;
     }),
   );
@@ -31,7 +80,7 @@ function renderKeptBills() {
 }
 
 function focusAfterRemoval(position) {
-  const removeButtons = keptList.querySelectorAll('button');
+  const removeButtons = keptList.querySelectorAll('.remove-button');
   const nearest = removeButtons[Math.min(position, removeButtons.length - 1)];
   (nearest ?? document.getElementById('total')).focus();
 }
