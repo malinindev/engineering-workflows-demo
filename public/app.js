@@ -1,4 +1,4 @@
-import { splitBill } from './calc.js';
+import { parseBillCsv, splitBill } from './calc.js';
 
 const form = document.getElementById('form');
 const result = document.getElementById('result');
@@ -16,5 +16,34 @@ form.addEventListener('submit', event => {
       <p>Each person pays: <strong id="per-person">${perPerson}</strong></p>`;
   } catch (error) {
     result.innerHTML = `<p role="alert">${error.message}</p>`;
+  }
+});
+
+const importButton = document.getElementById('import-button');
+const importFile = document.getElementById('import-file');
+const importError = document.getElementById('import-error');
+const itemsList = document.getElementById('items');
+
+importButton.addEventListener('click', () => importFile.click());
+
+importFile.addEventListener('change', async () => {
+  const file = importFile.files[0];
+  importFile.value = '';
+  if (!file) return;
+  try {
+    const { items, total } = parseBillCsv(await file.text());
+    document.getElementById('total').value = total.toFixed(2);
+    itemsList.replaceChildren(
+      ...items.map(item => {
+        const row = document.createElement('li');
+        row.textContent = `${item.name} ${item.amount.toFixed(2)}`;
+        return row;
+      }),
+    );
+    importError.hidden = true;
+    importError.textContent = '';
+  } catch (error) {
+    importError.textContent = error.message;
+    importError.hidden = false;
   }
 });
