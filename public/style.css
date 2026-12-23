@@ -10,3 +10,5 @@ button { background: #1d1d1b; color: #fff; border: 0; border-radius: 0.25rem; cu
 #kept { margin-top: 2rem; }
 #kept ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 #kept li { background: #fff; border-radius: 0.25rem; padding: 0.5rem; }
+#kept li { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+#remove-all { margin-bottom: 0.5rem; }

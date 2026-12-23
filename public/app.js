@@ -5,18 +5,42 @@ const form = document.getElementById('form');
 const result = document.getElementById('result');
 const keptSection = document.getElementById('kept');
 const keptList = document.getElementById('kept-list');
+const removeAllButton = document.getElementById('remove-all');
 const keptBills = createKeptBills(() => localStorage);
 
 function renderKeptBills() {
   keptList.replaceChildren(
-    ...keptBills.list().map(bill => {
+    ...keptBills.list().map((bill, position) => {
       const item = document.createElement('li');
-      item.textContent = describeKeptBill(bill);
+      const text = document.createElement('span');
+      const removeButton = document.createElement('button');
+      text.textContent = describeKeptBill(bill);
+      removeButton.type = 'button';
+      removeButton.textContent = 'Remove';
+      removeButton.addEventListener('click', () => {
+        keptBills.remove(position);
+        renderKeptBills();
+        focusAfterRemoval(position);
+      });
+      item.append(text, removeButton);
       return item;
     }),
   );
   keptSection.hidden = keptBills.list().length === 0;
+  removeAllButton.hidden = keptBills.list().length < 2;
 }
+
+function focusAfterRemoval(position) {
+  const removeButtons = keptList.querySelectorAll('button');
+  const nearest = removeButtons[Math.min(position, removeButtons.length - 1)];
+  (nearest ?? document.getElementById('total')).focus();
+}
+
+removeAllButton.addEventListener('click', () => {
+  keptBills.removeAll();
+  renderKeptBills();
+  document.getElementById('total').focus();
+});
 
 function createKeepButton(bill) {
   const button = document.createElement('button');
