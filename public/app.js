@@ -28,6 +28,7 @@ function showPressedQuickTip() {
 
 tipField.addEventListener('input', showPressedQuickTip);
 showPressedQuickTip();
+window.addEventListener('pageshow', showPressedQuickTip);
 
 form.addEventListener('submit', event => {
   event.preventDefault();
