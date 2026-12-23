@@ -18,3 +18,9 @@ form.addEventListener('submit', event => {
     result.innerHTML = `<p role="alert">${error.message}</p>`;
   }
 });
+
+for (const button of document.querySelectorAll('.preset')) {
+  button.addEventListener('click', () => {
+    document.getElementById('tip').value = button.dataset.tip;
+  });
+}
