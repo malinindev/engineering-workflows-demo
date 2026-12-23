@@ -26,6 +26,11 @@ createServer(async (request, response) => {
   if (request.method === 'POST' && path === '/login') return signIn(request, response);
   if (!signedIn(request) && !['/login.html', '/style.css'].includes(path)) return response.writeHead(303, { location: '/login.html' }).end();
   const file = path === '/calc.js' ? 'src/calc.js' : join('public', normalize(path === '/' ? '/index.html' : path));
+  if (request.method === 'GET' && path === '/health') {
+    response.writeHead(200, { 'content-type': 'application/json' });
+    response.end(JSON.stringify({ ok: true }));
+    return;
+  }
   try {
     const body = await readFile(file);
     response.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' });
