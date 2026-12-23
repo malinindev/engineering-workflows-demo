@@ -11,7 +11,8 @@
       <h1>Split the bill</h1>
       <form id="form">
         <label>Bill total <input id="total" type="number" min="0" step="0.01" value="100" /></label>
-        <label>Tip, % <input id="tip" type="number" min="0" step="1" value="10" /></label>
+        <label>Tip, % <input id="tip" type="number" autocomplete="off" min="0" step="1" value="10" /></label>
+        <div id="quick-tips" role="group" aria-label="Quick tip"></div>
         <label>People <input id="people" type="number" min="1" step="1" value="2" /></label>
         <button type="submit">Calculate</button>
       </form>
