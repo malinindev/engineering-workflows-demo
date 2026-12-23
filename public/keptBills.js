@@ -1,6 +1,7 @@
 // Kept bills: the list rules, the guarded browser storage and the money text.
 const STORAGE_KEY = 'keptBills';
 const MAX_KEPT_BILLS = 5;
+export const NAME_MAX_LENGTH = 40;
 
 function isValidBill(bill) {
   return (
@@ -15,8 +16,13 @@ function isValidBill(bill) {
   );
 }
 
-function pickBill({ grandTotal, people, perPerson }) {
-  return { grandTotal, people, perPerson };
+function isValidName(name) {
+  return typeof name === 'string' && name.trim() !== '' && name.length <= NAME_MAX_LENGTH;
+}
+
+function pickBill({ grandTotal, people, perPerson, name }) {
+  const picked = { grandTotal, people, perPerson };
+  return isValidName(name) ? { ...picked, name } : picked;
 }
 
 function readStoredBills(getStorage) {
@@ -64,6 +70,17 @@ export function createKeptBills(getStorage) {
       writeStoredBills(getStorage, bills);
       return bills;
     },
+    // A refused name (empty, spaces only or over the limit) changes nothing.
+    rename(position, typedName) {
+      const name = typedName.trim();
+      if (!isValidName(name)) return { refused: true, bills };
+      if (!Number.isInteger(position) || position < 0 || position >= bills.length) {
+        return { refused: false, bills };
+      }
+      bills = bills.map((bill, index) => (index === position ? { ...bill, name } : bill));
+      writeStoredBills(getStorage, bills);
+      return { refused: false, bills };
+    },
     removeAll() {
       bills = [];
       writeStoredBills(getStorage, bills);
@@ -78,7 +95,8 @@ export function formatMoney(amount) {
   return amount.toFixed(2);
 }
 
-export function describeKeptBill({ grandTotal, people, perPerson }) {
+export function describeKeptBill({ grandTotal, people, perPerson, name }) {
   const peopleText = people === 1 ? '1 person' : `${people} people`;
-  return `Total with tip ${formatMoney(grandTotal)} · ${peopleText} · ${formatMoney(perPerson)} each`;
+  const namePrefix = name === undefined ? '' : `${name} · `;
+  return `${namePrefix}Total with tip ${formatMoney(grandTotal)} · ${peopleText} · ${formatMoney(perPerson)} each`;
 }

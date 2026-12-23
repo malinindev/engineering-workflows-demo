@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createKeptBills, describeKeptBill, formatMoney } from '../public/keptBills.js';
+import { NAME_MAX_LENGTH, createKeptBills, describeKeptBill, formatMoney } from '../public/keptBills.js';
 
 const KEY = 'keptBills';
 const bill = (grandTotal, people, perPerson) => ({ grandTotal, people, perPerson });
@@ -233,4 +233,108 @@ test('with storage that cannot be written, removing still changes the list on th
     assert.deepEqual(kept.remove(0), [bill(110, 2, 55)]);
     assert.deepEqual(kept.removeAll(), []);
   });
+});
+
+const named = (name, ...rest) => ({ ...bill(...rest), name });
+const storedWith = (...bills) => fakeStorage({ [KEY]: JSON.stringify(bills) });
+
+test('renaming position 0 keeps the name, stores it and a fresh module reads it back', () => {
+  const storage = fakeStorage();
+  const kept = createKeptBills(() => storage);
+  kept.add(bill(110, 2, 55));
+  const result = kept.rename(0, "Dinner at Leo's");
+  assert.equal(result.refused, false);
+  assert.deepEqual(result.bills, [named("Dinner at Leo's", 110, 2, 55)]);
+  assert.deepEqual(JSON.parse(storage.items[KEY]), [named("Dinner at Leo's", 110, 2, 55)]);
+  assert.deepEqual(createKeptBills(() => storage).list(), [named("Dinner at Leo's", 110, 2, 55)]);
+});
+
+test('a name loses its leading and trailing spaces', () => {
+  const kept = createKeptBills(() => fakeStorage());
+  kept.add(bill(110, 2, 55));
+  assert.equal(kept.rename(0, '  Pizza night  ').bills[0].name, 'Pizza night');
+});
+
+test('an empty name and a name of spaces are refused and change nothing', () => {
+  const storage = fakeStorage();
+  const kept = createKeptBills(() => storage);
+  kept.add(bill(110, 2, 55));
+  kept.rename(0, 'Lunch');
+  const storedBefore = storage.items[KEY];
+  for (const name of ['', '   ']) {
+    const result = kept.rename(0, name);
+    assert.equal(result.refused, true);
+    assert.deepEqual(result.bills, [named('Lunch', 110, 2, 55)]);
+    assert.equal(storage.items[KEY], storedBefore);
+  }
+});
+
+test('a name of 40 characters is kept and one of 41 is refused', () => {
+  const kept = createKeptBills(() => fakeStorage());
+  kept.add(bill(110, 2, 55));
+  assert.equal(NAME_MAX_LENGTH, 40);
+  assert.equal(kept.rename(0, 'a'.repeat(40)).refused, false);
+  assert.equal(kept.rename(0, 'b'.repeat(41)).refused, true);
+  assert.equal(kept.list()[0].name, 'a'.repeat(40));
+});
+
+test('renaming a position outside the list changes nothing', () => {
+  const storage = fakeStorage();
+  const kept = createKeptBills(() => storage);
+  kept.add(bill(110, 2, 55));
+  const storedBefore = storage.items[KEY];
+  for (const position of [-1, 1, 0.5, Number.NaN]) {
+    const result = kept.rename(position, 'Lunch');
+    assert.equal(result.refused, false);
+    assert.deepEqual(result.bills, [bill(110, 2, 55)]);
+  }
+  assert.equal(storage.items[KEY], storedBefore);
+});
+
+test('bills stored without names load unchanged and naming one leaves the others', () => {
+  const kept = createKeptBills(() => storedWith(bill(110, 2, 55), bill(50, 5, 10)));
+  assert.deepEqual(kept.list(), [bill(110, 2, 55), bill(50, 5, 10)]);
+  assert.deepEqual(kept.rename(1, 'Lunch').bills, [bill(110, 2, 55), named('Lunch', 50, 5, 10)]);
+});
+
+test('an invalid stored name is dropped and its bill stays', () => {
+  const kept = createKeptBills(() =>
+    storedWith(
+      named(7, 110, 2, 55),
+      named('   ', 50, 5, 10),
+      named('x'.repeat(41), 30, 3, 10),
+      named('Lunch', 20, 2, 10),
+    ),
+  );
+  assert.deepEqual(kept.list(), [
+    bill(110, 2, 55),
+    bill(50, 5, 10),
+    bill(30, 3, 10),
+    named('Lunch', 20, 2, 10),
+  ]);
+});
+
+test('a named bill keeps its name when another bill is added in front or removed', () => {
+  const kept = createKeptBills(() => fakeStorage());
+  kept.add(bill(110, 2, 55));
+  kept.rename(0, 'Lunch');
+  assert.deepEqual(kept.add(bill(50, 5, 10)), [bill(50, 5, 10), named('Lunch', 110, 2, 55)]);
+  assert.deepEqual(kept.remove(0), [named('Lunch', 110, 2, 55)]);
+});
+
+test('with storage that cannot be written, renaming still changes the list on the page', () => {
+  const kept = silent(() => createKeptBills(() => failingWrites()));
+  silent(() => kept.add(bill(110, 2, 55)));
+  assert.deepEqual(
+    silent(() => kept.rename(0, 'Lunch')).bills,
+    [named('Lunch', 110, 2, 55)],
+  );
+});
+
+test('the bill line puts the name first, and an unnamed bill reads as before', () => {
+  assert.equal(
+    describeKeptBill(named("Dinner at Leo's", 110, 2, 55)),
+    "Dinner at Leo's · Total with tip 110.00 · 2 people · 55.00 each",
+  );
+  assert.equal(describeKeptBill(bill(110, 2, 55)), 'Total with tip 110.00 · 2 people · 55.00 each');
 });
