@@ -24,3 +24,15 @@ for (const button of document.querySelectorAll('.preset')) {
     document.getElementById('tip').value = button.dataset.tip;
   });
 }
+
+const themeToggle = document.getElementById('theme-toggle');
+const root = document.documentElement;
+themeToggle.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+themeToggle.addEventListener('click', () => {
+  const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = theme;
+  themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+  try {
+    localStorage.setItem('theme', theme);
+  } catch (e) {}
+});
