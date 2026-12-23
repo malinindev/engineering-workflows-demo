@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { NAME_MAX_LENGTH, createKeptBills, describeKeptBill, formatMoney } from '../public/keptBills.js';
+import { NAME_MAX_LENGTH, createKeptBills, describeKeptBill, describeKeptBillsTotal, formatMoney } from '../public/keptBills.js';
 
 const KEY = 'keptBills';
 const bill = (grandTotal, people, perPerson) => ({ grandTotal, people, perPerson });
@@ -337,4 +337,41 @@ test('the bill line puts the name first, and an unnamed bill reads as before', (
     "Dinner at Leo's · Total with tip 110.00 · 2 people · 55.00 each",
   );
   assert.equal(describeKeptBill(bill(110, 2, 55)), 'Total with tip 110.00 · 2 people · 55.00 each');
+});
+
+test('the total line counts bills and sums their totals with tip', () => {
+  assert.equal(describeKeptBillsTotal([bill(110, 2, 55), bill(50, 5, 10)]), '2 kept bills · total with tip 160.00');
+  assert.equal(describeKeptBillsTotal([bill(110, 2, 55)]), '1 kept bill · total with tip 110.00');
+});
+
+test('an empty list gives no total line', () => {
+  assert.equal(describeKeptBillsTotal([]), null);
+});
+
+test('the total is the sum of the shown amounts, not the rounded sum of the raw ones', () => {
+  assert.equal(formatMoney(11.055), '11.05');
+  assert.equal(describeKeptBillsTotal([bill(11.055, 1, 1), bill(11.055, 1, 1)]), '2 kept bills · total with tip 22.10');
+});
+
+test('0.10 and 0.20 total exactly 0.30', () => {
+  assert.equal(describeKeptBillsTotal([bill(0.1, 1, 1), bill(0.2, 1, 1)]), '2 kept bills · total with tip 0.30');
+});
+
+test('amounts of 1e21 and more total exactly, in plain digits', () => {
+  assert.equal(
+    describeKeptBillsTotal([bill(1e21, 1, 1), bill(2e21, 1, 1)]),
+    '2 kept bills · total with tip 3000000000000000000000.00',
+  );
+});
+
+test('five bills of the largest finite total do not overflow', () => {
+  const largest = bill(Number.MAX_VALUE, 1, Number.MAX_VALUE);
+  const shownCents = BigInt(formatMoney(Number.MAX_VALUE).replace('.', ''));
+  const digits = String(shownCents * 5n);
+  const expected = `${digits.slice(0, -2)}.${digits.slice(-2)}`;
+  assert.equal(
+    describeKeptBillsTotal(Array(5).fill(largest)),
+    `5 kept bills · total with tip ${expected}`,
+  );
+  assert.match(expected, /^\d+\.00$/);
 });

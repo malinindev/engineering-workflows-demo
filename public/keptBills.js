@@ -100,3 +100,15 @@ export function describeKeptBill({ grandTotal, people, perPerson, name }) {
   const namePrefix = name === undefined ? '' : `${name} · `;
   return `${namePrefix}Total with tip ${formatMoney(grandTotal)} · ${peopleText} · ${formatMoney(perPerson)} each`;
 }
+
+function shownCents(amount) {
+  return BigInt(formatMoney(amount).replace('.', ''));
+}
+
+export function describeKeptBillsTotal(bills) {
+  if (bills.length === 0) return null;
+  const totalCents = bills.reduce((sum, { grandTotal }) => sum + shownCents(grandTotal), 0n);
+  const digits = totalCents.toString().padStart(3, '0');
+  const countText = bills.length === 1 ? '1 kept bill' : `${bills.length} kept bills`;
+  return `${countText} · total with tip ${digits.slice(0, -2)}.${digits.slice(-2)}`;
+}
