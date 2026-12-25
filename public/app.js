@@ -18,3 +18,10 @@ form.addEventListener('submit', event => {
     result.innerHTML = `<p role="alert">${error.message}</p>`;
   }
 });
+
+for (const button of document.querySelectorAll('.quick-tip')) {
+  button.addEventListener('click', () => {
+    document.getElementById('tip').value = button.dataset.tip;
+    form.requestSubmit();
+  });
+}
