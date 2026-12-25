@@ -18,3 +18,25 @@ form.addEventListener('submit', event => {
     result.innerHTML = `<p role="alert">${error.message}</p>`;
   }
 });
+
+const tipField = document.getElementById('tip');
+const quickTipButtons = document.querySelectorAll('.quick-tip');
+
+function syncQuickTips() {
+  for (const button of quickTipButtons) {
+    const isPressed = tipField.value !== '' && Number(tipField.value) === Number(button.dataset.tip);
+    button.setAttribute('aria-pressed', String(isPressed));
+  }
+}
+
+for (const button of quickTipButtons) {
+  button.addEventListener('click', () => {
+    tipField.value = button.dataset.tip;
+    syncQuickTips();
+    form.requestSubmit();
+  });
+}
+
+tipField.addEventListener('input', syncQuickTips);
+window.addEventListener('pageshow', syncQuickTips);
+syncQuickTips();
