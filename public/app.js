@@ -19,9 +19,24 @@ form.addEventListener('submit', event => {
   }
 });
 
-for (const button of document.querySelectorAll('.quick-tip')) {
+const tipField = document.getElementById('tip');
+const quickTipButtons = document.querySelectorAll('.quick-tip');
+
+function syncQuickTips() {
+  for (const button of quickTipButtons) {
+    const isPressed = tipField.value !== '' && Number(tipField.value) === Number(button.dataset.tip);
+    button.setAttribute('aria-pressed', String(isPressed));
+  }
+}
+
+for (const button of quickTipButtons) {
   button.addEventListener('click', () => {
-    document.getElementById('tip').value = button.dataset.tip;
+    tipField.value = button.dataset.tip;
+    syncQuickTips();
     form.requestSubmit();
   });
 }
+
+tipField.addEventListener('input', syncQuickTips);
+window.addEventListener('pageshow', syncQuickTips);
+syncQuickTips();
