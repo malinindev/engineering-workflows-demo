@@ -6,20 +6,18 @@ const photo = document.getElementById('photo');
 const receipt = document.getElementById('receipt');
 
 photo.addEventListener('change', async () => {
+  const shown = receipt.querySelector('img');
+  if (shown) URL.revokeObjectURL(shown.src);
   receipt.replaceChildren();
   const [file] = photo.files;
   if (!file) return;
   const image = new Image();
   image.alt = 'Receipt photo';
   image.src = URL.createObjectURL(file);
-  try {
-    await image.decode();
-  } catch {
-    return; // Not a picture the browser can show.
-  } finally {
-    URL.revokeObjectURL(image.src);
-  }
-  if (photo.files[0] !== file) return; // Another choice was made while this one was read.
+  // A shown picture keeps its URL: opening or saving it loads the URL again.
+  const readable = await image.decode().then(() => true, () => false);
+  // Not a picture the browser can show, or another choice was made while this one was read.
+  if (!readable || photo.files[0] !== file) return URL.revokeObjectURL(image.src);
   const line = document.createElement('p');
   line.textContent = `${file.name}, ${image.naturalWidth} × ${image.naturalHeight}`;
   receipt.replaceChildren(image, line);
