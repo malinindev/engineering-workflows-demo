@@ -3,8 +3,9 @@ const MAX_RECENT = 3;
 // Rounds to cents with a half cent up. The relative slack absorbs the float error of the calculation,
 // so 1.005 and 5.864999999999999 both count as a half cent.
 export function formatMoney(amount) {
-  const cents = amount * 100;
-  const roundedCents = BigInt(Math.floor(cents + 0.5 + Math.abs(cents) * 1e-12));
+  const roundedCents = Math.abs(amount) < 1e9
+    ? BigInt(Math.floor(amount * 100 + 0.5 + Math.abs(amount * 100) * 1e-12))
+    : BigInt(Math.round(amount)) * 100n;
   const digits = roundedCents.toString().padStart(3, '0');
   return `${digits.slice(0, -2)}.${digits.slice(-2)}`;
 }

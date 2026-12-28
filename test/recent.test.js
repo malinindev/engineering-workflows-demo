@@ -101,3 +101,9 @@ test('money has two decimals and no group separator', () => {
   assert.equal(formatMoney(1000), '1000.00');
   assert.equal(formatMoney(1234567.891), '1234567.89');
 });
+
+test('very large amounts keep their value and do not throw', () => {
+  assert.equal(formatMoney(5e9), '5000000000.00');
+  assert.equal(formatMoney(1e300), `${BigInt(1e300)}.00`);
+  assert.equal(formatMoney(1e307), `${BigInt(1e307)}.00`);
+});
