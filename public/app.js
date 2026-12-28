@@ -18,3 +18,7 @@ form.addEventListener('submit', event => {
     result.innerHTML = `<p role="alert">${error.message}</p>`;
   }
 });
+
+form.addEventListener('reset', () => {
+  result.innerHTML = '';
+});
