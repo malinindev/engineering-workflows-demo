@@ -3,6 +3,7 @@
 A small web app that splits a restaurant bill between friends. Plain Node 22, no dependencies.
 
 - `src/calc.js`: the calculation, shared by the browser and the tests.
+- `src/recent.js`: the list of recent calculations and the text of an entry, shared the same way.
 - `public/`: the page (`index.html`, `app.js`, `style.css`).
 - `server.js`: serves the app on `$PORT` (default 3000). With `DEMO_EMAIL` and `DEMO_PASSWORD`
   set, it asks to sign in first (`public/login.html`).
