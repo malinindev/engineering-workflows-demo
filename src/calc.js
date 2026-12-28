@@ -10,7 +10,7 @@ export function splitBill({ total, tipPercent, people }) {
   return { tip, grandTotal, perPerson };
 }
 
-// Splits a bill by shares: someone with two shares pays twice as much as someone with one.
+// Splits the bill by shares, so two shares pay twice as much of it as one, and the tip equally between all people.
 export function splitByShares({ total, tipPercent, shares }) {
   if (!(total >= 0)) throw new RangeError('total must be a non-negative number');
   if (!(tipPercent >= 0)) throw new RangeError('tipPercent must be a non-negative number');
@@ -19,6 +19,6 @@ export function splitByShares({ total, tipPercent, shares }) {
   if (!(sum > 0)) throw new RangeError('shares must add up to more than zero');
 
   const tip = total * (tipPercent / 100);
-  const grandTotal = total + tip;
-  return shares.map(share => Math.round((grandTotal * share * 100) / sum) / 100);
+  const tipPerPerson = tip / shares.length;
+  return shares.map(share => Math.round(((total * share) / sum + tipPerPerson) * 100) / 100);
 }

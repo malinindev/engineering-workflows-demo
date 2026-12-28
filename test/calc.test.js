@@ -14,6 +14,10 @@ test('splits by shares, to the cent', () => {
   assert.deepEqual(splitByShares({ total: 100, tipPercent: 0, shares: [2, 1] }), [66.67, 33.33]);
 });
 
+test('splits the bill by shares and the tip equally', () => {
+  assert.deepEqual(splitByShares({ total: 90, tipPercent: 10, shares: [2, 1] }), [64.5, 34.5]);
+});
+
 test('gives the whole bill to a single share', () => {
   assert.deepEqual(splitByShares({ total: 100, tipPercent: 10, shares: [1] }), [110]);
 });
