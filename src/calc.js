@@ -9,3 +9,8 @@ export function splitBill({ total, tipPercent, people }) {
   const perPerson = grandTotal / people;
   return { tip, grandTotal, perPerson };
 }
+
+// Writes money with two decimals, rounding from the decimal the number is written as, so 1.005 gives 1.01.
+export function formatMoney(amount) {
+  return Number(`${Math.round(Number(`${amount}e2`))}e-2`).toFixed(2);
+}
