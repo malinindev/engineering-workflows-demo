@@ -9,3 +9,11 @@ export function splitBill({ total, tipPercent, people }) {
   const perPerson = grandTotal / people;
   return { tip, grandTotal, perPerson };
 }
+
+// Splits a bill by shares: someone with two shares pays twice as much as someone with one.
+export function splitByShares({ total, tipPercent, shares }) {
+  const tip = total * (tipPercent / 100);
+  const grandTotal = total + tip;
+  const sum = shares.reduce((a, b) => a + b, 0);
+  return shares.map(share => Math.round((grandTotal * share) / sum));
+}
