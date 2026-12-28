@@ -13,3 +13,15 @@ test('rejects zero people', () => {
 test('splits by shares, to the cent', () => {
   assert.deepEqual(splitByShares({ total: 100, tipPercent: 0, shares: [2, 1] }), [66.67, 33.33]);
 });
+
+test('gives the whole bill to a single share', () => {
+  assert.deepEqual(splitByShares({ total: 100, tipPercent: 10, shares: [1] }), [110]);
+});
+
+test('rejects a negative total, tip or share, and shares that add up to nothing', () => {
+  assert.throws(() => splitByShares({ total: -100, tipPercent: 10, shares: [2, 1] }), RangeError);
+  assert.throws(() => splitByShares({ total: 100, tipPercent: -10, shares: [2, 1] }), RangeError);
+  assert.throws(() => splitByShares({ total: 100, tipPercent: 10, shares: [2, -1] }), RangeError);
+  assert.throws(() => splitByShares({ total: 100, tipPercent: 10, shares: [0, 0] }), RangeError);
+  assert.throws(() => splitByShares({ total: 100, tipPercent: 10, shares: [] }), RangeError);
+});
