@@ -6,6 +6,7 @@ export function splitBill({ total, tipPercent, people }) {
 
   const tip = total * (tipPercent / 100);
   const grandTotal = total + tip;
-  const perPerson = grandTotal / people;
+  // Money is shown with two decimals, so nobody pays a fraction of a cent.
+  const perPerson = Math.floor((grandTotal / people) * 100) / 100;
   return { tip, grandTotal, perPerson };
 }
