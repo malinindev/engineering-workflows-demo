@@ -9,3 +9,8 @@ export function splitBill({ total, tipPercent, people }) {
   const perPerson = grandTotal / people;
   return { tip, grandTotal, perPerson };
 }
+
+// The CSV text of a split: a header and one line, each ending with a line break.
+export function splitCsv({ total, tipPercent, people }, { perPerson }) {
+  return ['Bill total,Tip %,People,Each pays', `${total.toFixed(2)},${tipPercent},${people},${perPerson.toFixed(2)}`, ''].join('\n');
+}
