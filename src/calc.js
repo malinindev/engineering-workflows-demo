@@ -14,3 +14,8 @@ export function splitBill({ total, tipPercent, people }) {
 export function formatMoney(amount) {
   return Number(`${Math.round(Number(`${amount}e2`))}e-2`).toFixed(2);
 }
+
+// The text of split.csv: a header and one line with the inputs of a result and each person's share.
+export function splitToCsv({ total, tipPercent, people, perPerson }) {
+  return `Bill total,Tip %,People,Each pays\n${formatMoney(total)},${tipPercent},${people},${formatMoney(perPerson)}`;
+}
