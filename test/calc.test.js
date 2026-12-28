@@ -36,3 +36,12 @@ test('rounds the share in the CSV to the cent', () => {
 test('writes an empty bill in the CSV', () => {
   assert.equal(splitToCsv({ total: 0, tipPercent: 0, people: 1, perPerson: 0 }).split('\n')[1], '0.00,0,1,0.00');
 });
+
+test('rounds an exact half cent up after a tip', () => {
+  assert.equal(formatMoney(splitBill({ total: 17.4, tipPercent: 15, people: 2 }).perPerson), '10.01');
+  assert.equal(formatMoney(splitBill({ total: 10.2, tipPercent: 10, people: 4 }).perPerson), '2.81');
+});
+
+test('writes tiny amounts as zero', () => {
+  assert.equal(formatMoney(5e-7), '0.00');
+});

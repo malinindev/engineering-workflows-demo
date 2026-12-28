@@ -10,9 +10,9 @@ export function splitBill({ total, tipPercent, people }) {
   return { tip, grandTotal, perPerson };
 }
 
-// Writes money with two decimals, rounding from the decimal the number is written as, so 1.005 gives 1.01.
+// Writes money with two decimals, rounding half up after dropping float noise, so 1.005 gives 1.01.
 export function formatMoney(amount) {
-  return Number(`${Math.round(Number(`${amount}e2`))}e-2`).toFixed(2);
+  return (Math.round(Number((amount * 100).toPrecision(14))) / 100).toFixed(2);
 }
 
 // The text of split.csv: a header and one line with the inputs of a result and each person's share.
