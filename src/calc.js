@@ -9,3 +9,13 @@ export function splitBill({ total, tipPercent, people }) {
   const perPerson = grandTotal / people;
   return { tip, grandTotal, perPerson };
 }
+
+// Writes money with two decimals, rounding half up after dropping float noise, so 1.005 gives 1.01.
+export function formatMoney(amount) {
+  return (Math.round(Number((amount * 100).toPrecision(14))) / 100).toFixed(2);
+}
+
+// The text of split.csv: a header and one line with the inputs of a result and each person's share.
+export function splitToCsv({ total, tipPercent, people, perPerson }) {
+  return `Bill total,Tip %,People,Each pays\n${formatMoney(total)},${tipPercent},${people},${formatMoney(perPerson)}`;
+}
