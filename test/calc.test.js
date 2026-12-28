@@ -31,3 +31,7 @@ test('writes a zero bill as 0.00 in the CSV', () => {
 test('writes no thousands separator in the CSV', () => {
   assert.equal(csvOf({ total: 1234.5, tipPercent: 0, people: 1 }).split('\n')[1], '1234.50,0,1,1234.50');
 });
+
+test('rounds a half cent as the page shows it in the CSV', () => {
+  assert.equal(csvOf({ total: 2.01, tipPercent: 0, people: 2 }).split('\n')[1], '2.01,0,2,1.01');
+});
