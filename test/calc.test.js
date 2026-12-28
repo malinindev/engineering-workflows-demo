@@ -28,3 +28,9 @@ test('rounds 18.33 up to 19, not to the nearest whole number', () => {
   assert.equal(roundedPerPerson, 19);
   assert.ok(Math.abs(extraTip - 4) < 0.005);
 });
+
+test('ignores float noise on a whole share', () => {
+  const { roundedPerPerson, extraTip } = roundUpShare(splitBill({ total: 10.8, tipPercent: 150, people: 3 }), 3);
+  assert.equal(roundedPerPerson, 9);
+  assert.equal(extraTip.toFixed(2), '0.00');
+});
