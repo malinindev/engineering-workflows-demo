@@ -9,3 +9,11 @@ export function splitBill({ total, tipPercent, people }) {
   const perPerson = grandTotal / people;
   return { tip, grandTotal, perPerson };
 }
+
+// Rounds the share of a split up to a whole number; extraTip is what that adds to the tip.
+// The 1e-9 keeps float noise on a whole share (9.000000000000002) from rounding up to the next number.
+export function roundUpShare({ grandTotal, perPerson }, people) {
+  const roundedPerPerson = Math.ceil(perPerson - 1e-9);
+  const extraTip = Math.max(0, roundedPerPerson * people - grandTotal);
+  return { roundedPerPerson, extraTip };
+}
