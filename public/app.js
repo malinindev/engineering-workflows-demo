@@ -1,4 +1,4 @@
-import { splitBill } from './calc.js';
+import { errorSentence, splitBill } from './calc.js';
 
 const form = document.getElementById('form');
 const result = document.getElementById('result');
@@ -15,6 +15,6 @@ form.addEventListener('submit', event => {
       <p>Total with tip: <strong id="grand-total">${grandTotal}</strong></p>
       <p>Each person pays: <strong id="per-person">${perPerson}</strong></p>`;
   } catch (error) {
-    result.innerHTML = `<p role="alert">${error.message}</p>`;
+    result.innerHTML = `<p role="alert">${errorSentence(error.message)}</p>`;
   }
 });
