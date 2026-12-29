@@ -59,5 +59,10 @@ test('keeps cents exact just below 1e12 and gives no line from 1e12', () => {
 });
 
 test('rejects zero people like splitBill', () => {
-  assert.throws(() => line(100, 10, 0), RangeError);
+  assert.throws(() => line(100, 10, 0), /people must be a whole number/);
+});
+
+test('gives no line when only the tip pushes the total to 1e12', () => {
+  assert.equal(line(500000000000, 100, 1), null);
+  assert.match(line(499999999999.99, 100, 1), /= 999999999999\.98,/);
 });
