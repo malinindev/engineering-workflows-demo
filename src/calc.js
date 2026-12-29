@@ -10,7 +10,9 @@ export function splitBill({ total, tipPercent, people }) {
   return { tip, grandTotal, perPerson };
 }
 
-// Shows an amount of money with two decimals; splitBill itself keeps exact numbers.
+// Shows an amount of money with two decimals, a half cent rounded up; splitBill itself keeps exact numbers.
+// The cents are taken to 15 significant digits first, so that 1.275 * 100 = 127.49999999999999 counts as 127.5.
 export function formatMoney(amount) {
-  return amount.toFixed(2);
+  const cents = Math.round(Number((amount * 100).toPrecision(15)));
+  return (cents / 100).toFixed(2);
 }

@@ -15,3 +15,9 @@ test('formats an amount of money with two decimals', () => {
   assert.equal(formatMoney(55), '55.00');
   assert.equal(formatMoney(0.5), '0.50');
 });
+
+test('rounds a half cent up', () => {
+  assert.equal(formatMoney(1.275), '1.28');
+  assert.equal(formatMoney(1.005), '1.01');
+  assert.equal(formatMoney(12.075), '12.08');
+});
