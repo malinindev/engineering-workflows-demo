@@ -18,3 +18,10 @@ form.addEventListener('submit', event => {
     result.innerHTML = `<p role="alert">${error.message}</p>`;
   }
 });
+
+document.getElementById('reset').addEventListener('click', () => {
+  for (const id of ['total', 'tip', 'people']) {
+    document.getElementById(id).value = '';
+  }
+  result.innerHTML = '';
+});
