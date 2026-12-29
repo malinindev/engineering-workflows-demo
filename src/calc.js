@@ -9,3 +9,8 @@ export function splitBill({ total, tipPercent, people }) {
   const perPerson = grandTotal / people;
   return { tip, grandTotal, perPerson };
 }
+
+// Shows an amount of money with two decimals; splitBill itself keeps exact numbers.
+export function formatMoney(amount) {
+  return amount.toFixed(2);
+}
