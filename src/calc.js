@@ -6,6 +6,7 @@ export function splitBill({ total, tipPercent, people }) {
 
   const tip = total * (tipPercent / 100);
   const grandTotal = total + tip;
-  const perPerson = grandTotal / people;
+  // Rounded up so that the shares cover the bill; whole cents first, or a floating-point error adds a cent.
+  const perPerson = Math.ceil(Math.round(grandTotal * 100) / people) / 100;
   return { tip, grandTotal, perPerson };
 }
