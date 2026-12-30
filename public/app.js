@@ -11,7 +11,7 @@ form.addEventListener('submit', event => {
       tipPercent: Number(document.getElementById('tip').value),
       people: Number(document.getElementById('people').value),
     });
-    result.innerHTML = `<h2>Result</h2>
+    result.innerHTML = `<h2>Your split</h2>
       <p>Tip: <strong id="tip-amount">${tip}</strong></p>
       <p>Total with tip: <strong id="grand-total">${grandTotal}</strong></p>
       <p>Each person pays: <strong id="per-person">${perPerson}</strong></p>`;
