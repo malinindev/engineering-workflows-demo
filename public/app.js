@@ -18,3 +18,11 @@ form.addEventListener('submit', event => {
     result.innerHTML = `<p role="alert">${error.message}</p>`;
   }
 });
+
+document.getElementById('clear').addEventListener('click', () => {
+  form.reset();
+  const total = document.getElementById('total');
+  total.value = '';
+  total.focus();
+  result.innerHTML = '';
+});
