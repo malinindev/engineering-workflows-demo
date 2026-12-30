@@ -1,4 +1,4 @@
-import { splitBill } from './calc.js';
+import { parseTotal, splitBill } from './calc.js';
 
 const form = document.getElementById('form');
 const result = document.getElementById('result');
@@ -7,7 +7,7 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   try {
     const { tip, grandTotal, perPerson } = splitBill({
-      total: Number(document.getElementById('total').value),
+      total: parseTotal(document.getElementById('total').value),
       tipPercent: Number(document.getElementById('tip').value),
       people: Number(document.getElementById('people').value),
     });
