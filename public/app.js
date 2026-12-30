@@ -6,14 +6,15 @@ const result = document.getElementById('result');
 form.addEventListener('submit', event => {
   event.preventDefault();
   try {
-    const { tip, grandTotal, perPerson } = splitBill({
+    const { tip, grandTotal, perPerson, withoutTipPerPerson } = splitBill({
       total: Number(document.getElementById('total').value),
       tipPercent: Number(document.getElementById('tip').value),
       people: Number(document.getElementById('people').value),
     });
     result.innerHTML = `<p>Tip: <strong id="tip-amount">${tip}</strong></p>
       <p>Total with tip: <strong id="grand-total">${grandTotal}</strong></p>
-      <p>Each person pays: <strong id="per-person">${perPerson}</strong></p>`;
+      <p>Each person pays: <strong id="per-person">${perPerson}</strong></p>
+      <p>Without tip: <strong id="without-tip-per-person">${withoutTipPerPerson.toFixed(2)}</strong> per person</p>`;
   } catch (error) {
     result.innerHTML = `<p role="alert">${error.message}</p>`;
   }

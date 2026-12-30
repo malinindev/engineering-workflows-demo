@@ -7,5 +7,6 @@ export function splitBill({ total, tipPercent, people }) {
   const tip = total * (tipPercent / 100);
   const grandTotal = total + tip;
   const perPerson = grandTotal / people;
-  return { tip, grandTotal, perPerson };
+  const withoutTipPerPerson = total / people;
+  return { tip, grandTotal, perPerson, withoutTipPerPerson };
 }
