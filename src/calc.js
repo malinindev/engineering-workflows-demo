@@ -7,5 +7,6 @@ export function splitBill({ total, tipPercent, people }) {
   const tip = total * (tipPercent / 100);
   const grandTotal = total + tip;
   const perPerson = grandTotal / people;
+  if (![tip, grandTotal, perPerson].every(Number.isFinite)) throw new RangeError('the bill is too large to split');
   return { tip, grandTotal, perPerson };
 }
