@@ -5,3 +5,8 @@ label { display: grid; gap: 0.25rem; }
 input, button { font: inherit; padding: 0.5rem; }
 button { background: #1d1d1b; color: #fff; border: 0; border-radius: 0.25rem; cursor: pointer; }
 #result { margin-top: 1.5rem; }
+#keep { margin-top: 0.5rem; }
+#keep[aria-disabled="true"] { background: #6b6b66; cursor: default; }
+#kept { margin-top: 2rem; }
+#kept ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+#kept li { background: #fff; border-radius: 0.25rem; padding: 0.5rem; }
