@@ -11,7 +11,14 @@
       <h1>Split the bill</h1>
       <form id="form">
         <label>Bill total <input id="total" type="number" min="0" step="0.01" value="100" /></label>
-        <label>Tip, % <input id="tip" type="number" min="0" step="1" value="10" /></label>
+        <label>Tip
+          <select id="tip">
+            <option value="0" selected>0%</option>
+            <option value="10">10%</option>
+            <option value="15">15%</option>
+            <option value="20">20%</option>
+          </select>
+        </label>
         <label>People <input id="people" type="number" min="1" step="1" value="2" /></label>
         <button type="submit">Calculate</button>
       </form>
