@@ -9,3 +9,10 @@ export function splitBill({ total, tipPercent, people }) {
   const perPerson = grandTotal / people;
   return { tip, grandTotal, perPerson };
 }
+
+// Money as text with two decimals and a dot.
+export function formatMoney(amount) {
+  // toFixed switches to an exponent from 1e21; such numbers are whole.
+  if (Number.isFinite(amount) && Math.abs(amount) >= 1e21) return `${BigInt(amount)}.00`;
+  return amount.toFixed(2);
+}
