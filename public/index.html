@@ -15,6 +15,12 @@
         <label>People <input id="people" type="number" min="1" step="1" value="2" /></label>
         <button type="submit">Calculate</button>
       </form>
+      <div class="import">
+        <button type="button" id="import-button">Import CSV</button>
+        <input id="import-file" type="file" accept=".csv,text/csv" hidden />
+        <p id="import-error" role="alert" hidden></p>
+      </div>
+      <ul id="items"></ul>
       <section id="result" aria-live="polite"></section>
     </main>
     <script type="module" src="/app.js"></script>
