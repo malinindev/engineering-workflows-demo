@@ -9,3 +9,44 @@ export function splitBill({ total, tipPercent, people }) {
   const perPerson = grandTotal / people;
   return { tip, grandTotal, perPerson };
 }
+
+const AMOUNT_PATTERN = /^\d+(\.\d+)?$/;
+
+// Exact, in whole cents, rounding a third fraction digit of 5 or more up; null beyond the safe integer range.
+function toCents(amountText) {
+  const [whole, fraction = ''] = amountText.split('.');
+  const [tens = '0', units = '0', thirdDigit = '0'] = fraction;
+  const cents = BigInt(whole) * 100n + BigInt(tens + units) + (Number(thirdDigit) >= 5 ? 1n : 0n);
+  return cents <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(cents) : null;
+}
+
+// Reads a bill CSV (header `item,amount`): returns the valid items with amounts in whole cents,
+// the skipped rows (1-based line number and text) and the total in whole cents.
+export function parseBillCsv(text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/);
+  const items = [];
+  const skipped = [];
+  let headerSeen = false;
+  let totalCents = 0;
+
+  lines.forEach((line, index) => {
+    const row = line.trim();
+    if (row === '') return;
+    if (!headerSeen) {
+      headerSeen = true;
+      return;
+    }
+    const lastComma = row.lastIndexOf(',');
+    const name = lastComma === -1 ? '' : row.slice(0, lastComma).trim();
+    const amountText = lastComma === -1 ? '' : row.slice(lastComma + 1).trim();
+    const amountCents = AMOUNT_PATTERN.test(amountText) ? toCents(amountText) : null;
+    if (amountCents === null || totalCents + amountCents > Number.MAX_SAFE_INTEGER) {
+      skipped.push({ line: index + 1, text: row });
+      return;
+    }
+    items.push({ name, amountCents });
+    totalCents += amountCents;
+  });
+
+  return { items, skipped, totalCents };
+}
