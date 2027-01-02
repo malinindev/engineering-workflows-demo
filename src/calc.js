@@ -9,3 +9,11 @@ export function splitBill({ total, tipPercent, people }) {
   const perPerson = grandTotal / people;
   return { tip, grandTotal, perPerson };
 }
+
+export const quickTips = [5, 10, 15];
+
+// Returns the quick tip that the tip field's text equals as a number, or undefined.
+export function matchQuickTip(tipText) {
+  if (tipText.trim() === '') return undefined;
+  return quickTips.find((quickTip) => quickTip === Number(tipText));
+}
