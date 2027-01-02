@@ -19,3 +19,7 @@ form.addEventListener('submit', event => {
     result.innerHTML = `<p role="alert">${error.message}</p>`;
   }
 });
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') result.innerHTML = '';
+});
