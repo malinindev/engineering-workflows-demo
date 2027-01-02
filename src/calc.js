@@ -9,3 +9,11 @@ export function splitBill({ total, tipPercent, people }) {
   const perPerson = grandTotal / people;
   return { tip, grandTotal, perPerson };
 }
+
+export const QUICK_TIP_PERCENTS = [5, 10, 15];
+
+// The quick tip whose number the tip field's text reads as, or null. A blank text is not 0.
+export function findQuickTipPercent(tipFieldText) {
+  if (tipFieldText.trim() === '') return null;
+  return QUICK_TIP_PERCENTS.find((percent) => percent === Number(tipFieldText)) ?? null;
+}
